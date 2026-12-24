@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLORA Gold Edition</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark: #121212;
+            --card-bg: #ffffff;
+            --bg-color: #f8f6f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--bg-color); color: #222; padding-bottom: 40px; }
+        header {
+            background-color: var(--dark); color: #fff; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #333;
+        }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo { font-size: 24px; font-weight: 800; letter-spacing: 2px; }
+        .logo span { color: var(--gold); }
+        .settings-btn {
+            background: rgba(212, 175, 55, 0.15); border: 1px solid var(--gold); color: var(--gold);
+            width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 16px;
+        }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .balance-badge {
+            border: 1px solid var(--gold); padding: 6px 12px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; color: #fff; background: rgba(212, 175, 55, 0.1);
+        }
+        .cart-btn {
+            background: #222; border: 1px solid #444; color: #fff; padding: 6px 12px;
+            border-radius: 20px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: bold;
+        }
+        .cart-count { background: var(--gold); color: #000; border-radius: 50%; padding: 2px 7px; font-size: 12px; }
+        .hero { background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%); color: #fff; text-align: center; padding: 28px 20px; }
+        .hero h1 { color: var(--gold); font-size: 24px; margin-bottom: 6px; }
+        .hero p { color: #ccc; font-size: 13px; }
+        .promo-bar {
+            background: linear-gradient(90deg, #c59b27, #ebd17c, #c59b27); color: #000;
+            text-align: center; padding: 9px; font-size: 12px; font-weight: 700;
+        }
+        .categories { display: flex; gap: 10px; overflow-x: auto; padding: 15px 20px; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn {
+            padding: 8px 18px; border-radius: 25px; border: 1px solid #ddd; background: #fff;
+            font-weight: 600; font-size: 13px; white-space: nowrap; cursor: pointer;
+        }
+        .cat-btn.active { background: #121212; color: var(--gold); border-color: var(--gold); }
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 20px; }
+        .product-card {
+            background: var(--card-bg); border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+            justify-content: space-between; border: 1px solid #eee;
+        }
+        .img-box {
+            position: relative; height: 155px; background: #fdf2f8;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .emoji-icon { font-size: 52px; }
+        .upload-icon {
+            position: absolute; top: 8px; right: 8px; background: rgba(18, 18, 18, 0.85);
+            color: var(--gold); border: 1px solid var(--gold); border-radius: 8px;
+            padding: 4px 7px; font-size: 13px; cursor: pointer; z-index: 5;
+        }
+        .product-info { padding: 12px; }
+        .product-cat { font-size: 10px; font-weight: 700; color: #c59b27; text-transform: uppercase; }
+        .product-title { font-size: 14px; font-weight: 700; margin: 4px 0; color: #111; }
+        .product-price { font-size: 16px; font-weight: 800; color: #000; margin-bottom: 10px; }
+        .add-btn {
+            width: 100%; background: #121212; color: var(--gold); border: 1px solid var(--gold);
+            padding: 9px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+        }
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            z-index: 200; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-content {
+            background: #fff; width: 100%; max-width: 400px; border-radius: 20px;
+            padding: 22px; max-height: 85vh; overflow-y: auto;
+        }
+        .dark-modal { background: #161616; color: #fff; border: 1px solid var(--gold); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 15px; }
+        .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: inherit; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f1f1; font-size: 14px; }
+        .checkout-btn {
+            width: 100%; background: var(--gold); color: #000; border: none; padding: 12px;
+            border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 10px;
+        }
+        .wallet-box { background: #f4f4f4; padding: 10px; border-radius: 8px; font-size: 12px; word-break: break-all; margin: 10px 0; border: 1px dashed #999; }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .stat-box { background: #222; padding: 12px; border-radius: 12px; border: 1px solid #333; text-align: center; }
+        .stat-label { font-size: 11px; color: #aaa; margin-bottom: 4px; }
+        .stat-val { font-size: 18px; font-weight: 800; color: var(--gold); }
+        .progress-track { width: 100%; height: 14px; background: #333; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b8860b, #2ecc71); transition: width 0.3s; }
+        .pin-input {
+            width: 100%; padding: 12px; font-size: 18px; text-align: center; letter-spacing: 6px;
+            border-radius: 10px; border: 1px solid var(--gold); background: #222; color: #fff; margin: 12px 0;
+        }
+        .support-float {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #d4af37, #aa820a);
+    color: #000;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+    z-index: 999;
+}
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo">GLORA<span>.</span></div>
+            <button class="settings-btn" onclick="openPinModal()" title="Admin Dashboard">⚙️</button>
+        </div>
+        <div class="header-right">
+            <div class="balance-badge">Balance: $<span id="balanceDisplay">10,000</span></div>
+            <button class="cart-btn" onclick="openCart()">🛒 <span class="cart-count" id="cartCount">0</span></button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Exclusive Gold 2026 Collection</h1>
+        <p>Pay securely via USDT (BEP20 Network)</p>
+    </section>
+
+    <div class="promo-bar">
+        🎉 FREE SHIPPING on orders $500+ | Code: GLORA500
+    </div>
+
+    <div class="categories">
+        <button class="cat-btn active" onclick="filterProducts('All', this)">All (30)</button>
+        <button class="cat-btn" onclick="filterProducts('Makeup', this)">Makeup (10)</button>
+        <button class="cat-btn" onclick="filterProducts('Perfumes', this)">Perfumes (8)</button>
+        <button class="cat-btn" onclick="filterProducts('Bags & Jewelry', this)">Bags & Jewelry (12)</button>
+    </div>
+
+    <div class="products-grid" id="productsGrid"></div>
+    <input type="file" id="imageUploader" accept="image/*" style="display: none;">
+
+        <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header" style="border-color:#eee;">
+                <h3>Your Shopping Cart</h3>
+                <button class="close-btn" onclick="closeModal('cartModal')">×</button>
+            </div>
+            
+            <div id="cartItemsList"></div>
+            
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:17px; margin:12px 0; border-bottom:1px solid #eee; padding-bottom:10px;">
+                <span>Total:</span>
+                <span>$<span id="cartTotal">0</span></span>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <h4 style="font-size:14px; margin-bottom:8px; color:#111;">📦 Shipping & Buyer Details:</h4>
+                <input type="text" id="buyerName" placeholder="Full Name" style="width:100%; padding:10px; margin-bottom:8px; border:1px solid #ccc; border-radius:8px; font-size:13px;">
+                <input type="tel" id="buyerPhone" placeholder="Phone / WhatsApp Number" style="width:100%; padding:10px; margin-bottom:8px; border:1px solid #ccc; border-radius:8px; font-size:13px;">
+                <textarea id="buyerAddress" rows="2" placeholder="Full Delivery Address" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:13px; resize:none;"></textarea>
+            </div>
+
+            <div class="wallet-box" style="background:#181818; color:#fff; border:1px solid var(--gold);">
+                <div style="color:var(--gold); font-weight:bold; margin-bottom:4px;">💳 USDT (BEP20) Wallet Address:</div>
+                <div id="myWalletText" style="font-family:monospace; font-size:12px; margin-bottom:8px;">0x4d98b231d96d13b34c23bb896b284626de50eb65</div>
+                <button type="button" onclick="copyWallet()" style="background:var(--gold); color:#000; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">📋 Copy Address</button>
+            </div>
+
+            <button class="checkout-btn" onclick="completeCheckout()">Confirm Order & Pay</button>
+        </div>
+    </div>
+    <div class="modal" id="pinModal">
+        <div class="modal-content dark-modal" style="text-align:center;">
+            <div class="modal-header">
+                <h3 style="color:var(--gold);">🔒 Admin Access</h3>
+                <button class="close-btn" onclick="closeModal('pinModal')">×</button>
+            </div>
+            <p style="font-size:13px; color:#ccc;">Enter password to view Stats & Target:</p>
+            <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="10">
+            <button class="checkout-btn" onclick="verifyPin()">Unlock Dashboard</button>
+        </div>
+    </div>
+
+    <div class="modal" id="statsModal">
+        <div class="modal-content dark-modal">
+            <div class="modal-header">
+                <h3 style="color:var(--gold);">📊 Store Stats & Target</h3>
+                <button class="close-btn" onclick="closeModal('statsModal')">×</button>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Current Balance</div>
+                    <div class="stat-val">$<span id="statBalance">10,000</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Sales</div>
+                    <div class="stat-val">$<span id="statSales">0</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Completed Orders</div>
+                    <div class="stat-val" id="statOrders">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Target Goal</div>
+                    <div class="stat-val">$1,500</div>
+                </div>
+            </div>
+
+            <div style="background:#222; padding:14px; border-radius:12px; border:1px solid #333; margin-bottom:15px;">
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                    <span>🎯 Target Progress:</span>
+                    <span style="color:var(--gold);"><span id="targetPct">0</span>%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="adminProgressBar"></div>
+                </div>
+                <p id="adminTargetMsg" style="font-size:12px; color:#ccc; text-align:center;"></p>
+            </div>
+
+            <button class="checkout-btn" style="background:#333; color:#fff; border:1px solid #555;" onclick="resetAllStats()">Reset Balance ($10,000) & Stats</button>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PIN = "322514";
+        const INITIAL_BALANCE = 10000;
+        const TARGET_AMOUNT = 1500;
+
+        let balance = parseFloat(localStorage.getItem('glora_bal_v3')) || INITIAL_BALANCE;
+        let totalSales = parseFloat(localStorage.getItem('glora_sales_v3')) || 0;
+        let totalOrders = parseInt(localStorage.getItem('glora_orders_v3')) || 0;
+        let savedImages = JSON.parse(localStorage.getItem('glora_images_v2')) || {};
+        let cart = [];
+        let currentUploadId = null;
+
+                         const BASE = "https://" + "i.ibb.co/";
+        const products = [
+            { id: 1, name: "Velvet Matte Lipstick", cat: "Makeup", price: 45, icon: "💄", img: BASE + "nsFGTrQK/images-1.jpg" },
+            { id: 2, name: "Silk Glow Foundation", cat: "Makeup", price: 65, icon: "🧴", img: BASE + "cXKffzdM/images.jpg" },
+            { id: 3, name: "Rose Gold Eyeshadow", cat: "Makeup", price: 85, icon: "🎨", img: BASE + "XrwwbkHM/images-3.jpg" },
+            { id: 4, name: "Volume Lash Mascara", cat: "Makeup", price: 38, icon: "👁️", img: BASE + "bjch7dbj/images-2.jpg" },
+            { id: 5, name: "24K Gold Primer", cat: "Makeup", price: 75, icon: "✨", img: BASE + "23ZKDsyd/images-5.jpg" },
+            { id: 6, name: "Luminous Blush Palette", cat: "Makeup", price: 55, icon: "🌸", img: BASE + "wFd9MqQ4/images-4.jpg" },
+            { id: 7, name: "Waterproof Liquid Eyeliner", cat: "Makeup", price: 32, icon: "✒️", img: BASE + "RTy2nxHw/images-7.jpg" },
+            { id: 8, name: "Diamond Lip Gloss", cat: "Makeup", price: 40, icon: "💋", img: BASE + "d4cWb7wy/images-6.jpg" },
+            { id: 9, name: "HD Setting Powder", cat: "Makeup", price: 50, icon: "⚪", img: BASE + "rGyKCHfz/images-9.jpg" },
+            { id: 10, name: "Pro Makeup Brush Set", cat: "Makeup", price: 120, icon: "🖌️", img: BASE + "14v8ScP/images-8.jpg" },
+            { id: 11, name: "Glora Royal Oud", cat: "Perfumes", price: 240, icon: "🏺", img: BASE + "d0yH91G6/images-10.jpg" },
+            { id: 12, name: "Velvet Rose Elixir", cat: "Perfumes", price: 195, icon: "🌹", img: BASE + "23g9VVDh/images.jpg" },
+            { id: 13, name: "Golden Amber Noir", cat: "Perfumes", price: 220, icon: "🧴", img: BASE + "sJj2qwWt/images-15.jpg" },
+            { id: 14, name: "Midnight Jasmine", cat: "Perfumes", price: 180, icon: "🌙", img: BASE + "svgFsdpF/images-11.jpg" },
+            { id: 15, name: "Vanilla Orchid Mist", cat: "Perfumes", price: 150, icon: "🌺", img: BASE + "dss95GMy/images-17.jpg" },
+            { id: 16, name: "White Musk Reserve", cat: "Perfumes", price: 210, icon: "🤍", img: BASE + "wZgY5TbD/images-16.jpg" },
+            { id: 17, name: "Saffron Gold Extrait", cat: "Perfumes", price: 280, icon: "👑", img: BASE + "pv4t44jx/images-19.jpg" },
+            { id: 18, name: "Crystal Peony Bloom", cat: "Perfumes", price: 175, icon: "💎", img: BASE + "hJJqTPgL/images-18.jpg" },
+            { id: 19, name: "Quilted Gold Chain Bag", cat: "Bags & Jewelry", price: 650, icon: "👜", img: BASE + "mFRhtshW/images-21.jpg" },
+            { id: 20, name: "Luxury Leather Tote", cat: "Bags & Jewelry", price: 780, icon: "🛍️", img: BASE + "nd9k8pT/images-20.jpg" },
+            { id: 21, name: "Evening Crystal Clutch", cat: "Bags & Jewelry", price: 420, icon: "👛", img: BASE + "TBZ4R0pK/images-22.jpg" },
+            { id: 22, name: "18K Gold Plated Necklace", cat: "Bags & Jewelry", price: 390, icon: "📿", img: BASE + "84dNY6sX/61n9uv-Zzh-OL-AC-UF1000-1000-QL80.jpg" },
+            { id: 23, name: "Diamond Drop Earrings", cat: "Bags & Jewelry", price: 540, icon: "✨", img: BASE + "LX7W5S9K/images-23.jpg" },
+            { id: 24, name: "Royal Emerald Ring", cat: "Bags & Jewelry", price: 490, icon: "💍", img: BASE + "Fkhngsbr/US-3548752207560-I000019711-HD-SKIN-SETTING-POWDER-24-18-G-1.webp" },
+            { id: 25, name: "Classic Gold Watch", cat: "Bags & Jewelry", price: 890, icon: "⌚", img: BASE + "mVYBy9jb/images-25.jpg" },
+            { id: 26, name: "Designer Cat-Eye Sunglasses", cat: "Bags & Jewelry", price: 310, icon: "🕶️", img: BASE + "Lznsg4fw/images-24.jpg" },
+            { id: 27, name: "Pearl Charm Bracelet", cat: "Bags & Jewelry", price: 260, icon: "⚪", img: BASE + "CqJy7d0/images-28.jpg" },
+            { id: 28, name: "Mini Crossbody Gold Bag", cat: "Bags & Jewelry", price: 520, icon: "👜", img: BASE + "n8M3Mk3Z/images-27.jpg" },
+            { id: 29, name: "Luxury Hair Claw Clip", cat: "Bags & Jewelry", price: 45, icon: "🎀", img: BASE + "BpM6q3h/images-30.jpg" },
+            { id: 30, name: "VIP Gold Jewelry Box", cat: "Bags & Jewelry", price: 175, icon: "🎁", img: BASE + "hxw656M6/images-29.jpg" }
+        ];
+
+  
+
+
+        function formatNum(num) {
+            return Number(num).toLocaleString('en-US');
+        }
+
+        function updateUI() {
+            document.getElementById('balanceDisplay').innerText = formatNum(balance);
+            document.getElementById('cartCount').innerText = formatNum(cart.length);
+        }
+
+        function renderProducts(category = 'All') {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            const filtered = category === 'All' ? products : products.filter(p => p.cat === category);
+
+            filtered.forEach(product => {
+                const customImg =product.img || 
+ savedImages[product.id];
+                const mediaHTML = customImg ? `<img src="${customImg}">` : `<div class="emoji-icon">${product.icon}</div>`;
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="img-box">
+                         
+                        ${mediaHTML}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-cat">${product.cat}</div>
+                        <div class="product-title">${product.name}</div>
+                        <div class="product-price">$${formatNum(product.price)}</div>
+                        <button class="add-btn" onclick="addToCart(${product.id})">Add to Cart</button>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+        function filterProducts(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts(cat);
+        }
+
+        function triggerUpload(id) {
+            currentUploadId = id;
+            document.getElementById('imageUploader').click();
+        }
+
+        document.getElementById('imageUploader').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file || !currentUploadId) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                savedImages[currentUploadId] = event.target.result;
+                localStorage.setItem('glora_images_v2', JSON.stringify(savedImages));
+                renderProducts();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function addToCart(id) {
+            cart.push(products.find(p => p.id === id));
+            updateUI();
+        }
+
+        function openCart() {
+            const list = document.getElementById('cartItemsList');
+            list.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                list.innerHTML += `<div class="cart-item"><span>${item.name}</span><span>$${formatNum(item.price)} <button onclick="removeFromCart(${index})" style="color:red;border:none;background:none;margin-left:8px;cursor:pointer;">✕</button></span></div>`;
+            });
+            if (cart.length === 0) list.innerHTML = '<p style="text-align:center;color:#777;padding:15px 0;">Your cart is empty.</p>';
+            document.getElementById('cartTotal').innerText = formatNum(total);
+            document.getElementById('cartModal').style.display = 'flex';
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateUI();
+            openCart();
+        }
+
+        function completeCheckout() {
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            if (total === 0) return alert("Your cart is empty!");
+            if (total > balance) return alert("Insufficient balance!");
+
+            balance -= total;
+            totalSales += total;
+            totalOrders += 1;
+
+            localStorage.setItem('glora_bal_v3', balance);
+            localStorage.setItem('glora_sales_v3', totalSales);
+            localStorage.setItem('glora_orders_v3', totalOrders);
+
+            cart = [];
+            updateUI();
+            closeModal('cartModal');
+            alert(`Order confirmed! $${formatNum(total)} paid successfully.`);
+        }
+
+        function openPinModal() {
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinModal').style.display = 'flex';
+        }
+
+        function verifyPin() {
+            const entered = document.getElementById('pinInput').value;
+            if (entered === ADMIN_PIN) {
+                closeModal('pinModal');
+                openStatsDashboard();
+            } else {
+                alert("❌ Incorrect Password!");
+            }
+        }
+
+        function openStatsDashboard() {
+            document.getElementById('statBalance').innerText = formatNum(balance);
+            document.getElementById('statSales').innerText = formatNum(totalSales);
+            document.getElementById('statOrders').innerText = formatNum(totalOrders);
+
+            const pct = Math.min(Math.round((totalSales / TARGET_AMOUNT) * 100), 100);
+            document.getElementById('targetPct').innerText = formatNum(pct);
+            document.getElementById('adminProgressBar').style.width = pct + '%';
+
+            const msg = document.getElementById('adminTargetMsg');
+            if (totalSales >= TARGET_AMOUNT) {
+                msg.style.color = '#2ecc71';
+                msg.innerText = `✅ Target Achieved! ($${formatNum(totalSales)} / $${formatNum(TARGET_AMOUNT)})`;
+            } else {
+                msg.style.color = '#ccc';
+                msg.innerText = `Remaining to reach $1,500 target: $${formatNum(TARGET_AMOUNT - totalSales)}`;
+            }
+
+            document.getElementById('statsModal').style.display = 'flex';
+        }
+
+        function resetAllStats() {
+            if (confirm("Reset balance to $10,000 and clear sales stats?")) {
+                balance = INITIAL_BALANCE;
+                totalSales = 0;
+                totalOrders = 0;
+                localStorage.setItem('glora_bal_v3', balance);
+                localStorage.setItem('glora_sales_v3', 0);
+                localStorage.setItem('glora_orders_v3', 0);
+                updateUI();
+                openStatsDashboard();
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        updateUI();
+        renderProducts();
+    </script>
+<button onclick="window.open('https://' + 'wa.me/' + '9647503538135', '_blank')" class="support-float" style="border:none; cursor:pointer;">💬</button>
+</body>
+</html>
