@@ -61,11 +61,6 @@
         }
         .img-box img { width: 100%; height: 100%; object-fit: cover; }
         .emoji-icon { font-size: 52px; }
-        .upload-icon {
-            position: absolute; top: 8px; right: 8px; background: rgba(18, 18, 18, 0.85);
-            color: var(--gold); border: 1px solid var(--gold); border-radius: 8px;
-            padding: 4px 7px; font-size: 13px; cursor: pointer; z-index: 5;
-        }
         .product-info { padding: 12px; }
         .product-cat { font-size: 10px; font-weight: 700; color: #c59b27; text-transform: uppercase; }
         .product-title { font-size: 14px; font-weight: 700; margin: 4px 0; color: #111; }
@@ -102,23 +97,13 @@
             border-radius: 10px; border: 1px solid var(--gold); background: #222; color: #fff; margin: 12px 0;
         }
         .support-float {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: linear-gradient(135deg, #d4af37, #aa820a);
-    color: #000;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    text-decoration: none;
-    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
-    z-index: 999;
-}
-
+            position: fixed; bottom: 20px; right: 20px;
+            background: linear-gradient(135deg, #d4af37, #aa820a);
+            color: #000; width: 56px; height: 56px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; text-decoration: none;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4); z-index: 999;
+        }
     </style>
 </head>
 <body>
@@ -151,9 +136,8 @@
     </div>
 
     <div class="products-grid" id="productsGrid"></div>
-    <input type="file" id="imageUploader" accept="image/*" style="display: none;">
 
-        <div class="modal" id="cartModal">
+    <div class="modal" id="cartModal">
         <div class="modal-content">
             <div class="modal-header" style="border-color:#eee;">
                 <h3>Your Shopping Cart</h3>
@@ -177,12 +161,12 @@
             <div class="wallet-box" style="background:#181818; color:#fff; border:1px solid var(--gold);">
                 <div style="color:var(--gold); font-weight:bold; margin-bottom:4px;">💳 USDT (BEP20) Wallet Address:</div>
                 <div id="myWalletText" style="font-family:monospace; font-size:12px; margin-bottom:8px;">0x4d98b231d96d13b34c23bb896b284626de50eb65</div>
-                <button type="button" onclick="copyWallet()" style="background:var(--gold); color:#000; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">📋 Copy Address</button>
+                <button type="button" id="copyBtn" onclick="copyWallet()" style="background:var(--gold); color:#000; border:none; padding:6px 14px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">📋 Copy Address</button>
             </div>
-
             <button class="checkout-btn" onclick="completeCheckout()">Confirm Order & Pay</button>
         </div>
     </div>
+
     <div class="modal" id="pinModal">
         <div class="modal-content dark-modal" style="text-align:center;">
             <div class="modal-header">
@@ -244,11 +228,9 @@
         let balance = parseFloat(localStorage.getItem('glora_bal_v3')) || INITIAL_BALANCE;
         let totalSales = parseFloat(localStorage.getItem('glora_sales_v3')) || 0;
         let totalOrders = parseInt(localStorage.getItem('glora_orders_v3')) || 0;
-        let savedImages = JSON.parse(localStorage.getItem('glora_images_v2')) || {};
         let cart = [];
-        let currentUploadId = null;
 
-                         const BASE = "https://" + "i.ibb.co/";
+        const BASE = "https://" + "i.ibb.co/";
         const products = [
             { id: 1, name: "Velvet Matte Lipstick", cat: "Makeup", price: 45, icon: "💄", img: BASE + "nsFGTrQK/images-1.jpg" },
             { id: 2, name: "Silk Glow Foundation", cat: "Makeup", price: 65, icon: "🧴", img: BASE + "cXKffzdM/images.jpg" },
@@ -256,34 +238,33 @@
             { id: 4, name: "Volume Lash Mascara", cat: "Makeup", price: 38, icon: "👁️", img: BASE + "bjch7dbj/images-2.jpg" },
             { id: 5, name: "24K Gold Primer", cat: "Makeup", price: 75, icon: "✨", img: BASE + "23ZKDsyd/images-5.jpg" },
             { id: 6, name: "Luminous Blush Palette", cat: "Makeup", price: 55, icon: "🌸", img: BASE + "wFd9MqQ4/images-4.jpg" },
-            { id: 7, name: "Waterproof Liquid Eyeliner", cat: "Makeup", price: 32, icon: "✒️", img: BASE + "RTy2nxHw/images-7.jpg" },
-            { id: 8, name: "Diamond Lip Gloss", cat: "Makeup", price: 40, icon: "💋", img: BASE + "d4cWb7wy/images-6.jpg" },
-            { id: 9, name: "HD Setting Powder", cat: "Makeup", price: 50, icon: "⚪", img: BASE + "rGyKCHfz/images-9.jpg" },
-            { id: 10, name: "Pro Makeup Brush Set", cat: "Makeup", price: 120, icon: "🖌️", img: BASE + "14v8ScP/images-8.jpg" },
-            { id: 11, name: "Glora Royal Oud", cat: "Perfumes", price: 240, icon: "🏺", img: BASE + "d0yH91G6/images-10.jpg" },
-            { id: 12, name: "Velvet Rose Elixir", cat: "Perfumes", price: 195, icon: "🌹", img: BASE + "23g9VVDh/images.jpg" },
-            { id: 13, name: "Golden Amber Noir", cat: "Perfumes", price: 220, icon: "🧴", img: BASE + "sJj2qwWt/images-15.jpg" },
-            { id: 14, name: "Midnight Jasmine", cat: "Perfumes", price: 180, icon: "🌙", img: BASE + "svgFsdpF/images-11.jpg" },
-            { id: 15, name: "Vanilla Orchid Mist", cat: "Perfumes", price: 150, icon: "🌺", img: BASE + "dss95GMy/images-17.jpg" },
-            { id: 16, name: "White Musk Reserve", cat: "Perfumes", price: 210, icon: "🤍", img: BASE + "wZgY5TbD/images-16.jpg" },
-            { id: 17, name: "Saffron Gold Extrait", cat: "Perfumes", price: 280, icon: "👑", img: BASE + "pv4t44jx/images-19.jpg" },
-            { id: 18, name: "Crystal Peony Bloom", cat: "Perfumes", price: 175, icon: "💎", img: BASE + "hJJqTPgL/images-18.jpg" },
-            { id: 19, name: "Quilted Gold Chain Bag", cat: "Bags & Jewelry", price: 650, icon: "👜", img: BASE + "mFRhtshW/images-21.jpg" },
-            { id: 20, name: "Luxury Leather Tote", cat: "Bags & Jewelry", price: 780, icon: "🛍️", img: BASE + "nd9k8pT/images-20.jpg" },
-            { id: 21, name: "Evening Crystal Clutch", cat: "Bags & Jewelry", price: 420, icon: "👛", img: BASE + "TBZ4R0pK/images-22.jpg" },
-            { id: 22, name: "18K Gold Plated Necklace", cat: "Bags & Jewelry", price: 390, icon: "📿", img: BASE + "84dNY6sX/61n9uv-Zzh-OL-AC-UF1000-1000-QL80.jpg" },
-            { id: 23, name: "Diamond Drop Earrings", cat: "Bags & Jewelry", price: 540, icon: "✨", img: BASE + "LX7W5S9K/images-23.jpg" },
-            { id: 24, name: "Royal Emerald Ring", cat: "Bags & Jewelry", price: 490, icon: "💍", img: BASE + "Fkhngsbr/US-3548752207560-I000019711-HD-SKIN-SETTING-POWDER-24-18-G-1.webp" },
-            { id: 25, name: "Classic Gold Watch", cat: "Bags & Jewelry", price: 890, icon: "⌚", img: BASE + "mVYBy9jb/images-25.jpg" },
-            { id: 26, name: "Designer Cat-Eye Sunglasses", cat: "Bags & Jewelry", price: 310, icon: "🕶️", img: BASE + "Lznsg4fw/images-24.jpg" },
-            { id: 27, name: "Pearl Charm Bracelet", cat: "Bags & Jewelry", price: 260, icon: "⚪", img: BASE + "CqJy7d0/images-28.jpg" },
-            { id: 28, name: "Mini Crossbody Gold Bag", cat: "Bags & Jewelry", price: 520, icon: "👜", img: BASE + "n8M3Mk3Z/images-27.jpg" },
-            { id: 29, name: "Luxury Hair Claw Clip", cat: "Bags & Jewelry", price: 45, icon: "🎀", img: BASE + "BpM6q3h/images-30.jpg" },
-            { id: 30, name: "VIP Gold Jewelry Box", cat: "Bags & Jewelry", price: 175, icon: "🎁", img: BASE + "hxw656M6/images-29.jpg" }
+            { id: 7, name: "Waterproof Liquid Eyeliner", cat: "Makeup", price: 32, icon: "✒️", img: BASE + "84dNY6sX/61n9uv-Zzh-OL-AC-UF1000-1000-QL80.jpg" },
+            { id: 8, name: "Diamond Lip Gloss", cat: "Makeup", price: 40, icon: "💋", img: BASE + "mFRhtshW/images-21.jpg" },
+            { id: 9, name: "HD Setting Powder", cat: "Makeup", price: 50, icon: "⚪", img: BASE + "Fkhngsbr/US-3548752207560-I000019711-HD-SKIN-SETTING-POWDER-24-18-G-1.webp" },
+            { id: 10, name: "Pro Makeup Brush Set", cat: "Makeup", price: 120, icon: "🖌️", img: BASE + "TBZ4R0pK/images-22.jpg" },
+
+            { id: 11, name: "Glora Royal Oud", cat: "Perfumes", price: 240, icon: "🏺", img: BASE + "Lznsg4fw/images-24.jpg" },
+            { id: 12, name: "Velvet Rose Elixir", cat: "Perfumes", price: 195, icon: "🌹", img: BASE + "LX7W5S9K/images-23.jpg" },
+            { id: 13, name: "Golden Amber Noir", cat: "Perfumes", price: 220, icon: "🧴", img: BASE + "n8M3Mk3Z/images-27.jpg" },
+            { id: 14, name: "Midnight Jasmine", cat: "Perfumes", price: 180, icon: "🌙", img: BASE + "mVYBy9jb/images-25.jpg" },
+            { id: 15, name: "Vanilla Orchid Mist", cat: "Perfumes", price: 150, icon: "🌺", img: BASE + "hxw656M6/images-29.jpg" },
+            { id: 16, name: "White Musk Reserve", cat: "Perfumes", price: 210, icon: "🤍", img: BASE + "BpM6q3h/images-30.jpg" },
+            { id: 17, name: "Saffron Gold Extrait", cat: "Perfumes", price: 280, icon: "👑", img: BASE + "CqJy7d0/images-28.jpg" },
+            { id: 18, name: "Crystal Peony Bloom", cat: "Perfumes", price: 175, icon: "💎", img: BASE + "nd9k8pT/images-20.jpg" },
+
+            { id: 19, name: "Quilted Gold Chain Bag", cat: "Bags & Jewelry", price: 650, icon: "👜", img: BASE + "pv4t44jx/images-19.jpg" },
+            { id: 20, name: "Luxury Leather Tote", cat: "Bags & Jewelry", price: 780, icon: "🛍️", img: BASE + "14v8ScP/images-8.jpg" },
+            { id: 21, name: "Evening Crystal Clutch", cat: "Bags & Jewelry", price: 420, icon: "👛", img: BASE + "hJJqTPgL/images-18.jpg" },
+            { id: 22, name: "18K Gold Plated Necklace", cat: "Bags & Jewelry", price: 390, icon: "📿", img: BASE + "dss95GMy/images-17.jpg" },
+            { id: 23, name: "Diamond Drop Earrings", cat: "Bags & Jewelry", price: 540, icon: "✨", img: BASE + "wZgY5TbD/images-16.jpg" },
+            { id: 24, name: "Royal Emerald Ring", cat: "Bags & Jewelry", price: 490, icon: "💍", img: BASE + "d0yH91G6/images-10.jpg" },
+            { id: 25, name: "Classic Gold Watch", cat: "Bags & Jewelry", price: 890, icon: "⌚", img: BASE + "sJj2qwWt/images-15.jpg" },
+            { id: 26, name: "Designer Cat-Eye Sunglasses", cat: "Bags & Jewelry", price: 310, icon: "🕶️", img: BASE + "svgFsdpF/images-11.jpg" },
+            { id: 27, name: "Pearl Charm Bracelet", cat: "Bags & Jewelry", price: 260, icon: "⚪", img: BASE + "rGyKCHfz/images-9.jpg" },
+            { id: 28, name: "Mini Crossbody Gold Bag", cat: "Bags & Jewelry", price: 520, icon: "👜", img: BASE + "23g9VVDh/images.jpg" },
+            { id: 29, name: "Luxury Hair Claw Clip", cat: "Bags & Jewelry", price: 45, icon: "🎀", img: BASE + "RTy2nxHw/images-7.jpg" },
+            { id: 30, name: "VIP Gold Jewelry Box", cat: "Bags & Jewelry", price: 175, icon: "🎁", img: BASE + "d4cWb7wy/images-6.jpg" }
         ];
-
-  
-
 
         function formatNum(num) {
             return Number(num).toLocaleString('en-US');
@@ -300,16 +281,11 @@
             const filtered = category === 'All' ? products : products.filter(p => p.cat === category);
 
             filtered.forEach(product => {
-                const customImg =product.img || 
- savedImages[product.id];
-                const mediaHTML = customImg ? `<img src="${customImg}">` : `<div class="emoji-icon">${product.icon}</div>`;
+                const mediaHTML = product.img ? `<img src="${product.img}" alt="${product.name}">` : `<div class="emoji-icon">${product.icon}</div>`;
                 const card = document.createElement('div');
                 card.className = 'product-card';
                 card.innerHTML = `
-                    <div class="img-box">
-                         
-                        ${mediaHTML}
-                    </div>
+                    <div class="img-box">${mediaHTML}</div>
                     <div class="product-info">
                         <div class="product-cat">${product.cat}</div>
                         <div class="product-title">${product.name}</div>
@@ -319,28 +295,12 @@
                 grid.appendChild(card);
             });
         }
+
         function filterProducts(cat, btn) {
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             renderProducts(cat);
         }
-
-        function triggerUpload(id) {
-            currentUploadId = id;
-            document.getElementById('imageUploader').click();
-        }
-
-        document.getElementById('imageUploader').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file || !currentUploadId) return;
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                savedImages[currentUploadId] = event.target.result;
-                localStorage.setItem('glora_images_v2', JSON.stringify(savedImages));
-                renderProducts();
-            };
-            reader.readAsDataURL(file);
-        });
 
         function addToCart(id) {
             cart.push(products.find(p => p.id === id));
@@ -364,6 +324,32 @@
             cart.splice(index, 1);
             updateUI();
             openCart();
+        }
+
+        function copyWallet() {
+            const walletAddress = document.getElementById('myWalletText').innerText.trim();
+            const copyBtn = document.getElementById('copyBtn');
+
+            const tempInput = document.createElement("textarea");
+            tempInput.value = walletAddress;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand("copy");
+                copyBtn.innerText = "✅ Copied!";
+                copyBtn.style.background = "#2ecc71";
+                copyBtn.style.color = "#fff";
+                setTimeout(() => {
+                    copyBtn.innerText = "📋 Copy Address";
+                    copyBtn.style.background = "var(--gold)";
+                    copyBtn.style.color = "#000";
+                }, 2000);
+            } catch (err) {
+                alert("Please copy the address manually: " + walletAddress);
+            }
+            document.body.removeChild(tempInput);
         }
 
         function completeCheckout() {
@@ -441,6 +427,7 @@
         updateUI();
         renderProducts();
     </script>
-<button onclick="window.open('https://' + 'wa.me/' + '9647503538135', '_blank')" class="support-float" style="border:none; cursor:pointer;">💬</button>
+    <button onclick="window.open('https://' + 'wa.me/' + '9647503538135', '_blank')" class="support-float" style="border:none; cursor:pointer;">💬</button>
 </body>
 </html>
+
